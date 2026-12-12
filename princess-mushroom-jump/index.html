@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>香菇頭公主跳蘑菇：萬聖節氣球大冒險</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD -->
+    <header class="hud-bar" aria-label="遊戲資訊">
+      <div class="hud-group">
+        <div class="hearts-wrap">
+          <span class="hud-label">公主生命</span>
+          <div class="hearts-row" id="heartsRow" aria-label="剩餘愛心"></div>
+        </div>
+        <div class="theme-pill" id="themeBadge">🎃 萬聖節・彩虹天空</div>
+      </div>
+
+      <div class="hud-group hud-score">
+        <div class="stat-pill">
+          <span class="hud-label">總分</span>
+          <strong class="stat-value" id="scoreVal">0</strong>
+        </div>
+        <div class="balloon-legend" aria-label="氣球分數表">
+          <span class="b-chip b-pink" title="粉紅色氣球 10分">🎈粉紅 +10 (<b id="pinkCount">0</b>)</span>
+          <span class="b-chip b-red" title="紅色氣球 30分">🎈紅色 +30 (<b id="redCount">0</b>)</span>
+          <span class="b-chip b-yellow" title="黃色氣球 50分">🎈黃色 +50 (<b id="yellowCount">0</b>)</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <a class="icon-btn" href="../index.html" style="text-decoration:none;" title="回加油站遊樂園" aria-label="回加油站遊樂園">🏠</a>
+        <button class="icon-btn" id="fullscreenToggle" type="button" title="全螢幕切換" aria-label="全螢幕切換">⛶</button>
+        <button class="icon-btn" id="musicToggle" type="button" title="開關背景音樂" aria-label="開關背景音樂">🎵</button>
+        <button class="icon-btn" id="soundToggle" type="button" title="開關全部聲音" aria-label="開關全部聲音">🔊</button>
+        <button class="icon-btn" id="pauseToggle" type="button" title="暫停遊戲" aria-label="暫停遊戲">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1200" height="540"></canvas>
+
+      <!-- Non-blocking Portrait Rotate Hint for Tablets -->
+      <div class="rotate-hint" id="rotateHint">
+        <span>🔄 建議將平板橫放，視野更寬更好跳！</span>
+        <button class="rotate-close" id="rotateClose" type="button" aria-label="關閉提示">✕</button>
+      </div>
+
+      <!-- Start Overlay -->
+      <section class="overlay" id="startOverlay">
+        <div class="modal-card">
+          <div class="badge-halloween">🎃 萬聖節橫向大冒險 🌈</div>
+          <h1 class="game-title">香菇頭公主跳蘑菇</h1>
+          <p class="subtitle">
+            穿著<strong>粉白條紋長衣長褲</strong>的<strong>香菇頭公主</strong>出發囉！<br />
+            按 <strong>空白鍵（Space）</strong> 跳過從右邊一直出現的<strong>蘑菇人</strong>與<strong>南瓜怪獸</strong>，並跳起來吃頭上的彩色氣球拿高分！
+          </p>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <span class="info-icon">👑</span>
+              <div>
+                <strong>操作方式</strong>
+                <p>按 <b>空白鍵（Space）</b> 或點畫面跳躍（空中可再按一次二段跳！）</p>
+              </div>
+            </div>
+            <div class="info-box">
+              <span class="info-icon">🍄</span>
+              <div>
+                <strong>閃避怪獸</strong>
+                <p>蘑菇人與南瓜怪獸會持續從右側進攻，跳過去避免撞到！</p>
+              </div>
+            </div>
+            <div class="info-box">
+              <span class="info-icon">🎈</span>
+              <div>
+                <strong>頭頂氣球得分</strong>
+                <p>
+                  <span class="txt-pink">粉紅 +10分</span> ｜
+                  <span class="txt-red">紅色 +30分</span> ｜
+                  <span class="txt-yellow">黃色 +50分</span>
+                </p>
+              </div>
+            </div>
+            <div class="info-box">
+              <span class="info-icon">🌈</span>
+              <div>
+                <strong>隨機萬聖節天空</strong>
+                <p><b>彩虹天空</b>、<b>早晨</b>、<b>黑夜</b> 三種萬聖節背景隨機出現！</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">✨ 開始冒險！</button>
+          <p class="best-line" id="bestScoreStart">最高紀錄：0 分</p>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay hidden" id="pauseOverlay">
+        <div class="modal-card compact-card">
+          <h2>⏸ 遊戲暫停</h2>
+          <p>香菇頭公主休息一下再出發～</p>
+          <div class="modal-actions">
+            <button class="primary-btn" id="resumeBtn" type="button">繼續跳躍</button>
+            <button class="secondary-btn" id="restartPauseBtn" type="button">重新開始</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="overlay hidden" id="gameOverOverlay">
+        <div class="modal-card gameover-card">
+          <div class="badge-danger">🎃 哎呀！撞到怪獸了</div>
+          <h2 class="gameover-title">冒險結束</h2>
+          <p class="subtitle">公主被蘑菇人或南瓜怪獸絆倒了，再挑戰一次更高分吧！</p>
+
+          <div class="summary-grid">
+            <div class="summary-box">
+              <span>最終分數</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>粉紅氣球 (+10)</span>
+              <strong id="finalPink">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>紅色氣球 (+30)</span>
+              <strong id="finalRed">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>黃色氣球 (+50)</span>
+              <strong id="finalYellow">0</strong>
+            </div>
+          </div>
+
+          <p class="best-line" id="bestScoreOver">最高紀錄：0 分</p>
+          <button class="primary-btn" id="retryBtn" type="button">🎈 再玩一次</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Control Bar -->
+    <footer class="control-bar" aria-label="跳躍控制">
+      <div class="tip-text">
+        <span class="desktop-tip">🍄 跳過右側出現的<strong>蘑菇人</strong>與<strong>南瓜怪獸</strong></span>
+        <span class="sep desktop-tip">•</span>
+        <span class="desktop-tip">🎈 跳起吃頭頂的<strong>粉紅(+10) / 紅(+30) / 黃(+50)</strong>氣球</span>
+        <span class="touch-tip">👆 點擊畫面任意處或右側按鈕跳躍（連點兩下可二段跳！）</span>
+      </div>
+      <button class="jump-big-btn" id="btnJump" type="button" aria-label="跳躍">
+        <span>⬆ 跳躍（支援二段跳）</span>
+        <kbd class="key-only">Space 空白鍵</kbd>
+      </button>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

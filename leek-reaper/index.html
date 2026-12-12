@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#070b12" />
+  <title>割韭菜大作戰｜金色鐮刀</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top Live Financial News Ticker -->
+    <header class="ticker-bar" aria-label="市場快訊">
+      <a href="../index.html" style="text-decoration:none;color:#ffe588;background:rgba(255,212,71,0.16);border:1px solid rgba(255,212,71,0.45);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0;" title="回加油站遊樂園" aria-label="回加油站遊樂園">🏠 遊樂園</a>
+      <span class="ticker-badge">盤中快訊</span>
+      <div class="ticker-viewport">
+        <div id="ticker-track" class="ticker-track"></div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Game Canvas -->
+    <main class="stage">
+      <canvas id="game-canvas" aria-label="割韭菜遊戲畫面"></canvas>
+
+      <!-- Spam Ad Popups Layer (triggered by slicing 📢 反指標彈窗廣告) -->
+      <div id="ad-spam-layer" class="ad-spam-layer" aria-hidden="true"></div>
+
+      <!-- In-Game HUD -->
+      <section id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-card profit-card">
+            <span class="hud-label">帳面獲利</span>
+            <span id="hud-score" class="hud-value mono">$0</span>
+          </div>
+          <div class="hud-card multiplier-card" id="multiplier-card">
+            <span class="hud-label">FOMO 倍率</span>
+            <span id="hud-multiplier" class="hud-value mono">x1.0</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="timer-pill" id="timer-pill">
+            <span class="timer-dot"></span>
+            <span id="hud-time" class="mono">60.0s</span>
+          </div>
+          <div id="fever-banner" class="fever-banner hidden">
+            🔥 牛市狂歡 FEVER x2 🔥
+          </div>
+          <div id="lawsuit-banner" class="lawsuit-banner hidden">
+            ⚖️ 官司纏身 收益 x0.5 (5.0s)
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-card lives-card" title="監管安全額度">
+            <span class="hud-label">監管容忍度</span>
+            <div id="hud-lives" class="lives-icons">❤️❤️❤️</div>
+          </div>
+          <div class="hud-controls">
+            <a class="icon-btn" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;" title="回加油站遊樂園" aria-label="回加油站遊樂園">🏠</a>
+            <button id="btn-slice-mode" class="icon-btn desktop-only" type="button" title="切換揮刀模式">
+              🖱️ 按住滑動
+            </button>
+            <button id="btn-fullscreen" class="icon-btn hidden" type="button" title="切換全螢幕" aria-label="切換全螢幕">
+              ⛶
+            </button>
+            <button id="btn-mute" class="icon-btn" type="button" title="開關音效" aria-label="開關音效">
+              🔊
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Start Screen Overlay -->
+      <section id="start-overlay" class="overlay">
+        <div class="modal-card start-card">
+          <div class="badge-row">
+            <span class="pill-tag">行動觸控版 v1.2</span>
+            <span class="pill-tag gold">60 秒盤中收割</span>
+          </div>
+          <h1 class="game-title">割韭菜大作戰</h1>
+          <p class="game-subtitle">
+            在 60 秒內揮舞你的金色鐮刀，收割漫天飛舞的散戶韭菜，同時躲避監管鐵拳！
+          </p>
+
+          <!-- Target Guide Grid -->
+          <div class="guide-section-title">🟢 可收割目標</div>
+          <div class="guide-grid" aria-label="可收割目標">
+            <div class="guide-item">
+              <span class="guide-emoji">🥬</span>
+              <div class="guide-info">
+                <strong>小白韭菜</strong>
+                <span>+$100｜一刀爽割</span>
+              </div>
+            </div>
+            <div class="guide-item gold-border">
+              <span class="guide-emoji">✨</span>
+              <div class="guide-info">
+                <strong>百倍金韭菜</strong>
+                <span>+$500｜高速暴利</span>
+              </div>
+            </div>
+            <div class="guide-item purple-border">
+              <span class="guide-emoji">💎</span>
+              <div class="guide-info">
+                <strong>鑽石手老韭菜</strong>
+                <span>連切 2 刀才收割</span>
+              </div>
+            </div>
+            <div class="guide-item fever-border">
+              <span class="guide-emoji">🚀</span>
+              <div class="guide-info">
+                <strong>牛市火箭</strong>
+                <span>5 秒雙倍無陷阱狂歡</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-section-title danger-title">🔴 扣分陷阱（千萬別切！）</div>
+          <div class="guide-grid hazard-grid" aria-label="扣分陷阱">
+            <div class="guide-item danger-border">
+              <span class="guide-emoji">👊</span>
+              <div class="guide-info">
+                <strong>監管鐵拳</strong>
+                <span>-$500｜扣 1 顆容忍度</span>
+              </div>
+            </div>
+            <div class="guide-item shark-border">
+              <span class="guide-emoji">🦈</span>
+              <div class="guide-info">
+                <strong>做空大鱷</strong>
+                <span>咬走 15% 獲利＋倍率歸零</span>
+              </div>
+            </div>
+            <div class="guide-item ad-border">
+              <span class="guide-emoji">📢</span>
+              <div class="guide-info">
+                <strong>飆股彈窗廣告</strong>
+                <span>-$200｜廣告糊臉擋視線</span>
+              </div>
+            </div>
+            <div class="guide-item halt-border">
+              <span class="guide-emoji">❄️</span>
+              <div class="guide-info">
+                <strong>熔斷停牌</strong>
+                <span>剩餘時間 -4 秒＋凍結</span>
+              </div>
+            </div>
+            <div class="guide-item lawsuit-border">
+              <span class="guide-emoji">📜</span>
+              <div class="guide-info">
+                <strong>存證信函</strong>
+                <span>5 秒內所有收益打 5 折</span>
+              </div>
+            </div>
+            <div class="guide-item teacher-border">
+              <span class="guide-emoji">👨‍🏫</span>
+              <div class="guide-info">
+                <strong>祥老師</strong>
+                <span>砍到直接重扣 -$5,978！</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-selector desktop-only">
+            <span class="mode-label">電腦揮刀方式：</span>
+            <label class="mode-option">
+              <input type="radio" name="sliceMode" value="drag" checked />
+              <span>按住滑動（防誤切陷阱）</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="sliceMode" value="hover" />
+              <span>自由揮舞（滑鼠移過就切）</span>
+            </label>
+          </div>
+
+          <div class="touch-tip-banner touch-only">
+            👆 支援手機／平板<strong>多指同時滑動</strong>連切！雙手開工收割更快
+          </div>
+
+          <div class="best-score-bar">
+            <span>歷史最高收割紀錄：</span>
+            <strong id="start-best-score" class="mono">$0</strong>
+          </div>
+
+          <button id="btn-start" class="primary-btn" type="button">
+            🔪 敲鐘開盤，開始收割！
+          </button>
+          <p class="hint-text">提示：單次滑動一口氣連割 3 根以上觸發「連割爆擊」獎金！支援滑鼠與多指觸控。</p>
+        </div>
+      </section>
+
+      <!-- Game Over Settlement Overlay -->
+      <section id="gameover-overlay" class="overlay hidden">
+        <div class="modal-card report-card">
+          <div class="report-header">
+            <span id="report-badge" class="pill-tag gold">收盤結算單</span>
+            <h2 id="report-title" class="report-title">華爾街割草機</h2>
+            <p id="report-comment" class="report-comment">今天也是精準出貨的一天。</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box highlight">
+              <span class="stat-label">本局總獲利</span>
+              <strong id="stat-score" class="stat-value mono">$0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">歷史最高紀錄</span>
+              <strong id="stat-best" class="stat-value mono">$0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">收割韭菜總數</span>
+              <strong id="stat-leeks" class="stat-value mono">0 根</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">最高一刀連割</span>
+              <strong id="stat-max-combo" class="stat-value mono">0 連割</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">百倍金韭菜</span>
+              <strong id="stat-golden" class="stat-value mono">0 根</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">誤觸扣分陷阱</span>
+              <strong id="stat-bombs" class="stat-value mono">0 次</strong>
+            </div>
+          </div>
+
+          <div id="new-record-banner" class="new-record hidden">
+            🏆 恭喜刷新歷史最高收割紀錄！
+          </div>
+
+          <div class="report-actions">
+            <button id="btn-restart" class="primary-btn" type="button">
+              🔄 再開一盤繼續割
+            </button>
+            <button id="btn-back-menu" class="secondary-btn" type="button">
+              返回圖鑑說明
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="entities.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

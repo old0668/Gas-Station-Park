@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>奧特曼：光之谷保衛戰 | Ultraman Valley of Light</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD Bar -->
+    <header class="hud-bar" aria-label="遊戲狀態">
+      <div class="hud-group hud-life">
+        <div class="color-timer" id="colorTimer" title="彩色計時器">
+          <div class="color-timer-core"></div>
+        </div>
+        <div class="life-info">
+          <span class="hud-label">光之能量 (承受5擊失敗)</span>
+          <div class="hp-pip-row" id="hpPips" aria-label="剩餘生命值"></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="stat-pill">
+          <span class="hud-label">分數</span>
+          <strong class="stat-value" id="scoreVal">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="hud-label">擊倒外星怪獸</span>
+          <strong class="stat-value" id="killsVal">0</strong>
+        </div>
+        <div class="stat-pill">
+          <span class="hud-label">波次</span>
+          <strong class="stat-value" id="waveVal">1</strong>
+        </div>
+      </div>
+
+      <div class="hud-group hud-ult">
+        <div class="ult-meter-wrap">
+          <div class="ult-header">
+            <span class="hud-label">光之國援軍絕招</span>
+            <strong class="ult-count" id="ultCount">0 / 10</strong>
+          </div>
+          <div class="ult-bar-track">
+            <div class="ult-bar-fill" id="ultBarFill"></div>
+          </div>
+        </div>
+        <a class="icon-btn" href="../index.html" style="text-decoration:none;" title="回加油站遊樂園" aria-label="回加油站遊樂園">🏠</a>
+        <button class="icon-btn" id="fullscreenToggle" type="button" title="全螢幕切換" aria-label="全螢幕切換">⛶</button>
+        <button class="icon-btn" id="soundToggle" type="button" title="切換音效" aria-label="切換音效">🔊</button>
+        <button class="icon-btn" id="pauseToggle" type="button" title="暫停遊戲" aria-label="暫停遊戲">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Game Viewport -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" width="1200" height="540"></canvas>
+
+      <!-- Non-blocking Portrait Rotate Hint for Tablets -->
+      <div class="rotate-hint" id="rotateHint">
+        <span>🔄 建議將平板橫放，雙手操作畫面更大更順手！</span>
+        <button class="rotate-close" id="rotateClose" type="button" aria-label="關閉提示">✕</button>
+      </div>
+
+      <!-- Ultimate Ready Toast -->
+      <div class="ult-ready-banner hidden" id="ultReadyBanner">
+        ✨ 絕招就緒！按 <strong>[數字鍵 0]</strong> 呼叫 9 位奧特曼朋友合力攻擊！✨
+      </div>
+
+      <!-- Start Overlay -->
+      <section class="overlay" id="startOverlay">
+        <div class="modal-card start-card">
+          <div class="badge-glow">光之谷 出發！</div>
+          <h1 class="game-title">奧特曼：光之谷保衛戰</h1>
+          <p class="subtitle">
+            從閃耀的<strong>光之谷</strong>啟程，迎戰從右側不斷襲來的外星怪獸軍團！<br />
+            小心怪獸的<strong>甩尾巴</strong>與<strong>外星飛彈</strong>，被擊中 <strong>5 次</strong>任務即失敗！
+          </p>
+
+          <div class="guide-grid">
+            <div class="guide-item">
+              <span class="guide-icon">🦘</span>
+              <div>
+                <strong>雙手移動 / 跳躍閃躲</strong>
+                <p>電腦：A / D 移動、空白鍵跳躍｜平板：左手滑動方向、右手按跳躍與攻擊</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon">🦵</span>
+              <div>
+                <strong>1. 奧特飛踢 [數字鍵 1]</strong>
+                <p>高速近身踢擊，附帶強力擊退與空中飛踢效果</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon">🌙</span>
+              <div>
+                <strong>2. 頭頂飛鏢 [數字鍵 2]</strong>
+                <p>投擲旋轉冰斧迴旋鏢，弧線來回斬擊地面與空中怪獸</p>
+              </div>
+            </div>
+            <div class="guide-item">
+              <span class="guide-icon">➕</span>
+              <div>
+                <strong>3. 十字光波 [數字鍵 3]</strong>
+                <p>經典斯派修姆光線，每 5 秒可發射一次，貫穿怪獸與飛彈</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="ult-tip-box">
+            <strong>🌟 終極絕招：呼叫 9 位奧特曼朋友合力攻擊 [數字鍵 0]</strong>
+            <span>每累積擊敗 <strong>10 隻</strong>外星怪獸即可按 <strong>0</strong> 呼叫 <strong>9 位不同造型的奧特曼同伴</strong>齊射掃蕩全場！</span>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">⚡ 從光之谷出發！</button>
+          <p class="best-score-line" id="bestScoreStart">最高紀錄：0 分</p>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay hidden" id="pauseOverlay">
+        <div class="modal-card compact-card">
+          <h2>⏸ 戰鬥暫停</h2>
+          <p>光之谷的守護者正在蓄力中...</p>
+          <div class="modal-actions">
+            <button class="primary-btn" id="resumeBtn" type="button">繼續戰鬥</button>
+            <button class="secondary-btn" id="restartFromPauseBtn" type="button">重新出發</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="overlay hidden" id="gameOverOverlay">
+        <div class="modal-card gameover-card">
+          <div class="badge-danger">COLOR TIMER 熄滅</div>
+          <h2 class="gameover-title">任務失敗</h2>
+          <p class="subtitle">奧特曼承受了 5 次怪獸攻擊，能量耗盡倒下了...</p>
+
+          <div class="summary-grid">
+            <div class="summary-box">
+              <span>最終分數</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>擊倒怪獸</span>
+              <strong id="finalKills">0</strong>
+            </div>
+            <div class="summary-box">
+              <span>到達波次</span>
+              <strong id="finalWave">1</strong>
+            </div>
+            <div class="summary-box">
+              <span>絕招施放次數</span>
+              <strong id="finalUlts">0</strong>
+            </div>
+          </div>
+          <p class="best-score-line" id="bestScoreOver">最高紀錄：0 分</p>
+
+          <button class="primary-btn" id="retryBtn" type="button">🔥 再次從光之谷出發</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Interactive Control Deck (Two-Handed Tablet Touch + Desktop Keyboard) -->
+    <footer class="control-deck" aria-label="操作按鈕">
+      <div class="deck-left move-pad" id="movePad" aria-label="左手方向控制區">
+        <button class="ctrl-btn move-btn" id="btnLeft" type="button" aria-label="向左移動">
+          <span class="btn-icon">◀</span>
+          <span class="btn-name">左移</span>
+          <span class="btn-key key-only">A</span>
+        </button>
+        <button class="ctrl-btn move-btn" id="btnRight" type="button" aria-label="向右移動">
+          <span class="btn-icon">▶</span>
+          <span class="btn-name">右移</span>
+          <span class="btn-key key-only">D</span>
+        </button>
+      </div>
+
+      <div class="deck-right" aria-label="右手跳躍與攻擊區">
+        <button class="ctrl-btn jump-btn" id="btnJump" type="button" aria-label="跳躍閃躲">
+          <span class="btn-icon">⬆</span>
+          <span class="btn-name">跳躍</span>
+          <span class="btn-key key-only">Space</span>
+        </button>
+
+        <button class="ctrl-btn atk-btn atk-kick" id="btnKick" type="button" aria-label="腳踢攻擊">
+          <div class="cd-overlay" id="cdKick"></div>
+          <span class="btn-icon">🦵</span>
+          <span class="btn-name">腳踢</span>
+          <span class="btn-key key-only">數字鍵 1</span>
+        </button>
+
+        <button class="ctrl-btn atk-btn atk-slugger" id="btnSlugger" type="button" aria-label="頭頂飛鏢攻擊">
+          <div class="cd-overlay" id="cdSlugger"></div>
+          <span class="btn-icon">🌙</span>
+          <span class="btn-name">頭頂飛鏢</span>
+          <span class="btn-key key-only">數字鍵 2</span>
+        </button>
+
+        <button class="ctrl-btn atk-btn atk-beam" id="btnBeam" type="button" aria-label="十字光波攻擊">
+          <div class="cd-overlay" id="cdBeam"></div>
+          <span class="btn-icon">➕</span>
+          <span class="btn-name">十字光波</span>
+          <span class="btn-key status-key" id="beamBtnKey">數字鍵 3 (5秒)</span>
+        </button>
+
+        <button class="ctrl-btn ult-btn" id="btnUlt" type="button" disabled aria-label="呼叫朋友合力攻擊">
+          <span class="btn-icon">🌟</span>
+          <span class="btn-name">呼叫朋友</span>
+          <span class="btn-key status-key" id="ultBtnKey">0/10 [鍵 0]</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

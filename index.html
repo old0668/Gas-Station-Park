@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>⛽ 加油站遊樂園 🎡</title>
+  <style>
+    :root {
+      --bg-top: #120d2b;
+      --bg-mid: #1d1642;
+      --bg-bot: #0b091b;
+      --gold: #ffd447;
+      --coral: #ff5c7c;
+      --cyan: #58f3ff;
+      --emerald: #4dffb8;
+      --text: #fff9fc;
+      --muted: #cfc4eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 92, 124, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 16%, rgba(88, 243, 255, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(255, 212, 71, 0.14), transparent 48%),
+        linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* Subtle starry carnival backdrop */
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 12% 24%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(2px 2px at 28% 72%, rgba(255, 232, 130, 0.65), transparent),
+        radial-gradient(2.5px 2.5px at 54% 18%, rgba(130, 245, 255, 0.7), transparent),
+        radial-gradient(2px 2px at 76% 64%, rgba(255, 166, 209, 0.65), transparent),
+        radial-gradient(2px 2px at 89% 28%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(1.8px 1.8px at 42% 86%, rgba(120, 255, 210, 0.6), transparent);
+      opacity: 0.75;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding:
+        max(22px, env(safe-area-inset-top))
+        max(20px, env(safe-area-inset-right))
+        max(26px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    /* Carnival Marquee Header */
+    .marquee-header {
+      position: relative;
+      text-align: center;
+      padding: 22px 24px 20px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(44, 29, 86, 0.88) 0%, rgba(21, 14, 46, 0.92) 100%);
+      border: 2px solid rgba(255, 212, 71, 0.55);
+      box-shadow:
+        0 16px 44px rgba(0, 0, 0, 0.48),
+        0 0 32px rgba(255, 92, 124, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .bulb-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 10px;
+      margin-bottom: 12px;
+      gap: 6px;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ffd447;
+      box-shadow: 0 0 10px #ffd447;
+      animation: bulbTwinkle 1.6s infinite alternate;
+    }
+
+    .bulb:nth-child(3n+2) {
+      background: #ff6b9d;
+      box-shadow: 0 0 10px #ff6b9d;
+      animation-delay: 0.45s;
+    }
+
+    .bulb:nth-child(3n+3) {
+      background: #58f3ff;
+      box-shadow: 0 0 10px #58f3ff;
+      animation-delay: 0.9s;
+    }
+
+    @keyframes bulbTwinkle {
+      from { opacity: 0.45; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1.12); }
+    }
+
+    .header-top-tools {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+
+    .fs-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 224, 130, 0.45);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 19px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .fs-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .park-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #241000;
+      background: linear-gradient(90deg, #ffd447 0%, #ff9a3c 55%, #ff6b9d 100%);
+      padding: 5px 18px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(255, 180, 60, 0.35);
+    }
+
+    .park-title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(180deg, #ffffff 0%, #ffe999 55%, #ff99c2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 6px 24px rgba(255, 190, 90, 0.22);
+      margin-bottom: 8px;
+    }
+
+    .park-subtitle {
+      font-size: clamp(14px, 1.9vw, 17px);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* 3-Game Arcade Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 24px;
+      overflow: hidden;
+      background: rgba(26, 18, 54, 0.9);
+      border: 2px solid var(--card-border, rgba(255, 255, 255, 0.2));
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .game-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6), 0 0 28px var(--card-glow, rgba(255, 255, 255, 0.2));
+      border-color: var(--card-accent, #fff);
+    }
+
+    .game-card:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .card-ultraman {
+      --card-accent: #58f3ff;
+      --card-border: rgba(88, 243, 255, 0.45);
+      --card-glow: rgba(88, 243, 255, 0.32);
+      --btn-grad: linear-gradient(135deg, #00b4ff 0%, #e62e3d 100%);
+    }
+
+    .card-princess {
+      --card-accent: #ff85c0;
+      --card-border: rgba(255, 133, 192, 0.48);
+      --card-glow: rgba(255, 133, 192, 0.34);
+      --btn-grad: linear-gradient(135deg, #ff66a8 0%, #ff9838 100%);
+    }
+
+    .card-leek {
+      --card-accent: #ffd447;
+      --card-border: rgba(255, 212, 71, 0.48);
+      --card-glow: rgba(255, 212, 71, 0.32);
+      --btn-grad: linear-gradient(135deg, #27c96e 0%, #f5a623 100%);
+    }
+
+    /* Artwork Banner */
+    .card-art {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .card-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .best-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(10, 8, 24, 0.78);
+      border: 1px solid rgba(255, 212, 71, 0.55);
+      color: #ffe588;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Card Content */
+    .card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px 20px;
+      gap: 10px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #eef6ff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .play-cta {
+      margin-top: 6px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      background: var(--btn-grad);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 0.06em;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Footer */
+    .park-footer {
+      text-align: center;
+      font-size: 13px;
+      color: rgba(215, 204, 240, 0.72);
+      padding-top: 4px;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .game-card:hover {
+        transform: none;
+      }
+      .play-cta {
+        padding: 15px 18px;
+        font-size: 17px;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-wrap {
+        gap: 16px;
+      }
+      .marquee-header {
+        padding: 16px 14px;
+      }
+      .games-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+
+  <div class="page-wrap">
+    <!-- Marquee Title Header -->
+    <header class="marquee-header">
+      <div class="bulb-row" aria-hidden="true">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
+
+      <div class="header-top-tools">
+        <button class="fs-btn" id="fullscreenBtn" type="button" title="全螢幕模式" aria-label="全螢幕模式">⛶</button>
+      </div>
+
+      <div class="park-badge">⛽ GAS STATION ARCADE 🎡</div>
+      <h1 class="park-title">加油站遊樂園</h1>
+      <p class="park-subtitle">點擊下方任一款遊戲卡片立即開玩・電腦鍵盤與平板觸控皆支援！</p>
+    </header>
+
+    <!-- 3-Game Selection Grid -->
+    <main class="games-grid" aria-label="遊戲清單">
+      <!-- Game 1: Ultraman -->
+      <a class="game-card card-ultraman" href="./ultraman-game/index.html">
+        <div class="card-art">
+          <span class="best-pill" id="best-ultraman">🏆 最高 0 分</span>
+          <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="uSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#041529" />
+                <stop offset="65%" stop-color="#0d4a66" />
+                <stop offset="100%" stop-color="#2cf0c1" />
+              </linearGradient>
+              <linearGradient id="uBeam" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="35%" stop-color="#58f3ff" />
+                <stop offset="100%" stop-color="rgba(88,243,255,0)" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="225" fill="url(#uSky)" />
+            <circle cx="88" cy="56" r="36" fill="rgba(160,255,235,0.28)" />
+            <circle cx="88" cy="56" r="16" fill="#effffa" />
+            <!-- Crystal Spires of 光之谷 -->
+            <polygon points="10,185 40,86 72,185" fill="rgba(70,220,210,0.38)" />
+            <polygon points="120,185 152,102 186,185" fill="rgba(50,190,200,0.34)" />
+            <polygon points="270,185 308,76 346,185" fill="rgba(70,220,210,0.35)" />
+            <rect y="182" width="400" height="43" fill="#08324a" />
+            <rect y="180" width="400" height="4" fill="#8effea" />
+            <!-- Spacium Beam -->
+            <rect x="132" y="114" width="250" height="22" rx="11" fill="url(#uBeam)" />
+            <rect x="132" y="121" width="210" height="8" rx="4" fill="#ffffff" />
+            <!-- Ultraman Hero Silhouette -->
+            <g transform="translate(108,180)">
+              <rect x="-12" y="-34" width="10" height="34" rx="4" fill="#e8f1f8" />
+              <rect x="3" y="-34" width="10" height="34" rx="4" fill="#e62e3d" />
+              <polygon points="-16,-70 16,-70 12,-32 -12,-32" fill="#e8f1f8" />
+              <polygon points="-16,-70 16,-70 12,-50 0,-42 -12,-50" fill="#e62e3d" />
+              <circle cx="3" cy="-54" r="5" fill="#48ecff" />
+              <!-- Crossed arms -->
+              <rect x="0" y="-60" width="26" height="8" rx="3" fill="#e8f1f8" />
+              <rect x="15" y="-76" width="8" height="28" rx="3" fill="#e62e3d" />
+              <!-- Head -->
+              <ellipse cx="0" cy="-84" rx="13" ry="15" fill="#e8f1f8" />
+              <polygon points="-3,-97 3,-108 8,-96" fill="#ffffff" />
+              <ellipse cx="5" cy="-85" rx="4.5" ry="2.8" fill="#fff48f" />
+            </g>
+            <!-- Alien Monster -->
+            <g transform="translate(324,180)">
+              <ellipse cx="0" cy="-42" rx="26" ry="28" fill="#2a5f85" />
+              <ellipse cx="-6" cy="-74" rx="18" ry="16" fill="#4aa3c8" />
+              <ellipse cx="-14" cy="-76" rx="5" ry="3.5" fill="#ffe640" />
+              <ellipse cx="-30" cy="-48" rx="14" ry="8" fill="#4aa3c8" />
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag">⚡ 橫向動作</span>
+            <span class="tag">🌟 9人絕招</span>
+            <span class="tag">📱 雙手觸控</span>
+          </div>
+          <h2 class="card-title">奧特曼：光之谷保衛戰</h2>
+          <p class="card-desc">
+            從光之谷出發迎戰地面與空中外星怪獸！閃躲甩尾與飛彈，使出腳踢、頭頂飛鏢、十字光波，累積 10 隻呼叫 9 位奧特曼朋友齊射！
+          </p>
+          <div class="play-cta">⚡ 立即開玩 ▶</div>
+        </div>
+      </a>
+
+      <!-- Game 2: Princess Mushroom Jump -->
+      <a class="game-card card-princess" href="./princess-mushroom-jump/index.html">
+        <div class="card-art">
+          <span class="best-pill" id="best-princess">🏆 最高 0 分</span>
+          <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#59c3ff" />
+                <stop offset="55%" stop-color="#ffd6ec" />
+                <stop offset="100%" stop-color="#fff0c9" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="225" fill="url(#pSky)" />
+            <!-- Rainbow -->
+            <path d="M 35 190 A 165 165 0 0 1 365 190" fill="none" stroke="rgba(255,95,110,0.65)" stroke-width="10" />
+            <path d="M 45 190 A 155 155 0 0 1 355 190" fill="none" stroke="rgba(255,180,65,0.65)" stroke-width="10" />
+            <path d="M 55 190 A 145 145 0 0 1 345 190" fill="none" stroke="rgba(255,230,85,0.65)" stroke-width="10" />
+            <path d="M 65 190 A 135 135 0 0 1 335 190" fill="none" stroke="rgba(95,220,145,0.65)" stroke-width="10" />
+            <path d="M 75 190 A 125 125 0 0 1 325 190" fill="none" stroke="rgba(90,185,255,0.65)" stroke-width="10" />
+            <!-- Halloween Hills & Ground -->
+            <path d="M0 182 Q100 138 200 182 T400 182 L400 225 L0 225 Z" fill="#5b3680" />
+            <rect y="182" width="400" height="43" fill="#4f2c7d" />
+            <rect y="180" width="400" height="4" fill="#ff9838" />
+            <!-- 3 Colored Balloons -->
+            <g transform="translate(175,62)">
+              <line x1="0" y1="18" x2="0" y2="38" stroke="#fff" stroke-width="1.6" />
+              <ellipse rx="14" ry="17" fill="#ff7eb6" stroke="#fff" stroke-width="1.5" />
+              <text x="0" y="4" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">+10</text>
+            </g>
+            <g transform="translate(230,44)">
+              <line x1="0" y1="18" x2="0" y2="38" stroke="#fff" stroke-width="1.6" />
+              <ellipse rx="14" ry="17" fill="#ff3b4e" stroke="#fff" stroke-width="1.5" />
+              <text x="0" y="4" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">+30</text>
+            </g>
+            <g transform="translate(286,56)">
+              <line x1="0" y1="18" x2="0" y2="38" stroke="#fff" stroke-width="1.6" />
+              <ellipse rx="14" ry="17" fill="#ffd43b" stroke="#fff" stroke-width="1.5" />
+              <text x="0" y="4" font-size="10" font-weight="900" fill="#4f2a00" text-anchor="middle">+50</text>
+            </g>
+            <!-- Mushroom-Bob Striped Princess -->
+            <g transform="translate(106,154)">
+              <rect x="-10" y="-22" width="8" height="22" rx="3" fill="#ff7eb6" stroke="#fff" stroke-width="1.5" />
+              <rect x="2" y="-22" width="8" height="22" rx="3" fill="#ffffff" stroke="#ff7eb6" stroke-width="1.5" />
+              <rect x="-14" y="-54" width="28" height="34" rx="5" fill="#ffffff" stroke="#ff7eb6" stroke-width="2" />
+              <rect x="-13" y="-48" width="26" height="5" fill="#ff7eb6" />
+              <rect x="-13" y="-38" width="26" height="5" fill="#ff7eb6" />
+              <rect x="-13" y="-28" width="26" height="5" fill="#ff7eb6" />
+              <!-- Mushroom Hair + Face + Crown -->
+              <circle cx="0" cy="-70" r="18" fill="#5c3224" />
+              <circle cx="2" cy="-66" r="11" fill="#ffe2cf" />
+              <path d="M-18,-70 A18,18 0 0,1 18,-70 L12,-70 L-12,-70 Z" fill="#5c3224" />
+              <circle cx="-2" cy="-66" r="2" fill="#2d1822" />
+              <circle cx="7" cy="-66" r="2" fill="#2d1822" />
+              <polygon points="-8,-88 -9,-97 -3,-92 0,-99 3,-92 9,-97 8,-88" fill="#ffd43b" stroke="#c48100" stroke-width="1" />
+            </g>
+            <!-- Mushroom Monster & Pumpkin Monster -->
+            <g transform="translate(248,180)">
+              <rect x="-12" y="-30" width="24" height="28" rx="8" fill="#fff1d6" />
+              <path d="M-24,-24 Q-24,-54 0,-54 Q24,-54 24,-24 Z" fill="#e63946" />
+              <circle cx="-9" cy="-38" r="4" fill="#fff8e8" />
+              <circle cx="6" cy="-42" r="4.5" fill="#fff8e8" />
+            </g>
+            <g transform="translate(328,180)">
+              <ellipse cx="0" cy="-24" rx="22" ry="20" fill="#ff7d1a" stroke="#752b05" stroke-width="2" />
+              <polygon points="-10,-26 -6,-34 -2,-26" fill="#fff066" />
+              <polygon points="2,-26 6,-34 10,-26" fill="#fff066" />
+              <path d="M-10,-16 L-5,-11 L0,-16 L5,-11 L10,-16" fill="none" stroke="#fff066" stroke-width="2.5" />
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag">🎃 萬聖節跑酷</span>
+            <span class="tag">🎵 輕鬆音樂</span>
+            <span class="tag">📱 點擊二段跳</span>
+          </div>
+          <h2 class="card-title">香菇頭公主跳蘑菇</h2>
+          <p class="card-desc">
+            操控粉白條紋香菇頭公主，在彩虹、早晨與黑夜隨機變換的萬聖節世界裡跳過蘑菇人與南瓜怪獸，收集粉、紅、黃氣球拿高分！
+          </p>
+          <div class="play-cta">🎈 立即開玩 ▶</div>
+        </div>
+      </a>
+
+      <!-- Game 3: Leek Reaper -->
+      <a class="game-card card-leek" href="./leek-reaper/index.html">
+        <div class="card-art">
+          <span class="best-pill" id="best-leek">🏆 最高 $0</span>
+          <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="lBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#07101f" />
+                <stop offset="55%" stop-color="#0d2336" />
+                <stop offset="100%" stop-color="#172c24" />
+              </linearGradient>
+              <linearGradient id="lSlash" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(255,212,71,0)" />
+                <stop offset="50%" stop-color="#ffe680" />
+                <stop offset="100%" stop-color="#ff9900" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="225" fill="url(#lBg)" />
+            <!-- Stock chart candlesticks in background -->
+            <g opacity="0.35">
+              <rect x="34" y="132" width="12" height="44" fill="#27c96e" />
+              <rect x="64" y="110" width="12" height="58" fill="#27c96e" />
+              <rect x="94" y="120" width="12" height="36" fill="#ff4d6d" />
+              <rect x="124" y="92" width="12" height="68" fill="#27c96e" />
+              <rect x="294" y="84" width="12" height="72" fill="#27c96e" />
+              <rect x="324" y="64" width="12" height="90" fill="#ffd447" />
+              <rect x="354" y="96" width="12" height="54" fill="#ff4d6d" />
+            </g>
+            <!-- Golden Scythe Slash Arc -->
+            <path d="M 55 178 Q 190 52 350 74" fill="none" stroke="url(#lSlash)" stroke-width="14" stroke-linecap="round" />
+            <path d="M 65 174 Q 195 58 345 76" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <!-- Flying Leeks -->
+            <g transform="translate(155,112) rotate(-20)">
+              <rect x="-8" y="-26" width="16" height="52" rx="7" fill="#32d977" />
+              <rect x="-8" y="8" width="16" height="20" rx="6" fill="#f5fff8" />
+              <circle cx="-3" cy="14" r="2" fill="#0d2336" />
+              <circle cx="3" cy="14" r="2" fill="#0d2336" />
+            </g>
+            <g transform="translate(245,92) rotate(18)">
+              <rect x="-9" y="-28" width="18" height="56" rx="8" fill="#ffd447" stroke="#fff3b0" stroke-width="2" />
+              <rect x="-9" y="8" width="18" height="22" rx="6" fill="#fffbe6" />
+              <text x="0" y="-4" font-size="11" font-weight="900" fill="#5e3200" text-anchor="middle">100x</text>
+            </g>
+            <text x="200" y="198" font-size="14" font-weight="900" fill="#ffd447" text-anchor="middle">✨ 60 秒金色鐮刀爽快收割 ✨</text>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag">⚔️ 滑動切擊</span>
+            <span class="tag">🔥 60秒衝分</span>
+            <span class="tag">📱 行動觸控版</span>
+          </div>
+          <h2 class="card-title">割韭菜大作戰｜金色鐮刀</h2>
+          <p class="card-desc">
+            60 秒盤中極限收割！揮舞金色鐮刀滑動收割小白韭菜與百倍金韭菜，觸發牛市狂歡 FEVER 倍率，同時靈巧閃避監管鐵拳！
+          </p>
+          <div class="play-cta">⚔️ 立即開玩 ▶</div>
+        </div>
+      </a>
+    </main>
+
+    <footer class="park-footer">
+      ⛽ 加油站遊樂園 • 內含 3 款原創網頁小遊戲 • 任一遊戲右上角皆可按 🏠 返回遊樂園選單
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      // Load saved high scores from localStorage if available
+      const readScore = (key) => {
+        try {
+          return Number(localStorage.getItem(key) || 0);
+        } catch (_) {
+          return 0;
+        }
+      };
+
+      const uBest = readScore('ultraman_valley_best');
+      const pBest = readScore('princess_mushroom_best');
+      const lBest = readScore('leek_reaper_best_score_v1');
+
+      document.getElementById('best-ultraman').textContent = `🏆 最高 ${uBest.toLocaleString()} 分`;
+      document.getElementById('best-princess').textContent = `🏆 最高 ${pBest.toLocaleString()} 分`;
+      document.getElementById('best-leek').textContent = `🏆 最高 $${lBest.toLocaleString()}`;
+
+      // Fullscreen toggle for tablets
+      const fsBtn = document.getElementById('fullscreenBtn');
+      const canFs = Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      if (!canFs) {
+        fsBtn.style.display = 'none';
+      } else {
+        fsBtn.addEventListener('click', () => {
+          const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+          if (!fsEl) {
+            const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+            if (req) Promise.resolve(req.call(document.documentElement)).catch(() => {});
+          } else {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
